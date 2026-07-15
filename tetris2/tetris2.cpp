@@ -32,11 +32,18 @@ void setcolor(int text_color, int bg_color)
 
 
 int x = 3;
-int y = 0;
+int y = 1;
 int count = 0;
 int rotate_index = 0;
+int block_index = 0;
 
-
+#define lgrey 7
+#define red 4
+#define blue 1
+#define green 2
+#define cyan 11
+#define yellow 14
+char block_color[7] = { red, blue, green, cyan, yellow, 13, 5 };
 
 
 // 내려올 블럭 지정
@@ -50,51 +57,221 @@ int rotate_index = 0;
 
 
 // 블럭의 회전 배열 지정
-char block[4][4][4] = 
+char block[7][4][4][4] =
 {
+	// 첫 번째 블럭
 	{
-	{0,0,0,0},
-	{0,1,0,0},
-	{0,1,1,1},
-	{0,0,0,0}
-},
-{
-	{0,1,1,0},
-	{0,1,0,0},
-	{0,1,0,0},
-	{0,0,0,0}
-},
-{
-	{0,0,0,0},
-	{0,1,1,1},
-	{0,0,0,1},
-	{0,0,0,0}
-},
-{
-	{0,0,1,0},
-	{0,0,1,0},
-	{0,1,1,0},
-	{0,0,0,0}
-}
+		{
+			{0,0,0,0},
+			{0,1,0,0},
+			{0,1,1,1},
+			{0,0,0,0}
+		},
+		{
+			{0,1,1,0},
+			{0,1,0,0},
+			{0,1,0,0},
+			{0,0,0,0}
+		},
+		{
+			{0,0,0,0},
+			{0,1,1,1},
+			{0,0,0,1},
+			{0,0,0,0}
+		},
+		{
+			{0,0,1,0},
+			{0,0,1,0},
+			{0,1,1,0},
+			{0,0,0,0}
+		}
+	},
+	// 두 번째 블럭
+	{
+		{
+			{0,0,0,0},
+			{0,1,1,0},
+			{0,1,1,0},
+			{0,0,0,0}
+		},
+		{
+			{0,0,0,0},
+			{0,1,1,0},
+			{0,1,1,0},
+			{0,0,0,0}
+		},
+		{
+			{0,0,0,0},
+			{0,1,1,0},
+			{0,1,1,0},
+			{0,0,0,0}
+		},
+		{
+			{0,0,0,0},
+			{0,1,1,0},
+			{0,1,1,0},
+			{0,0,0,0}
+		}
+	},
+	// 세 번째 블럭
+	{
+		{
+			{0,1,0,0},
+			{0,1,0,0},
+			{0,1,0,0},
+			{0,1,0,0}
+		},
+		{
+			{0,0,0,0},
+			{1,1,1,1},
+			{0,0,0,0},
+			{0,0,0,0}
+		},
+		{
+			{0,1,0,0},
+			{0,1,0,0},
+			{0,1,0,0},
+			{0,1,0,0}
+		},
+		{
+			{0,0,0,0},
+			{1,1,1,1},
+			{0,0,0,0},
+			{0,0,0,0}
+		}
+	},
+	// 네 번째 블럭
+	{
+		{
+			{0,0,0,0},
+			{0,0,1,0},
+			{1,1,1,0},
+			{0,0,0,0}
+		},
+		{
+			{0,1,0,0},
+			{0,1,0,0},
+			{0,1,1,0},
+			{0,0,0,0}
+		},
+		{
+			{0,0,0,0},
+			{0,1,1,1},
+			{0,1,0,0},
+			{0,0,0,0}
+		},
+		{
+			{0,1,1,0},
+			{0,0,1,0},
+			{0,0,1,0},
+			{0,0,0,0}
+		}
+	},
+	// 다섯 번째 블럭
+	{
+		{
+			{ 0,0,0,0 },
+			{ 0,0,1,1 },
+			{ 0,1,1,0 },
+			{ 0,0,0,0 }
+		},
+		{
+			{0,1,0,0},
+			{0,1,1,0},
+			{0,0,1,0},
+			{0,0,0,0}
+		},
+		{
+			{ 0,0,0,0 },
+			{ 0,0,1,1 },
+			{ 0,1,1,0 },
+			{ 0,0,0,0 }
+		},
+		{
+			{0,1,0,0},
+			{0,1,1,0},
+			{0,0,1,0},
+			{0,0,0,0}
+		}
+	},
+	// 여섯 번째 블럭
+	{
+		{
+			{ 0, 0, 0, 0 },
+			{ 0,0,1,0 },
+			{ 0,1,1,1 },
+			{ 0,0,0,0 }
+		},
+		{
+			{0,0,0,0},
+			{0,0,1,0},
+			{0,0,1,1},
+			{0,0,1,0}
+		},
+		{
+			{ 0,0,0,0 },
+			{ 0,1,1,1 },
+			{ 0,0,1,0 },
+			{ 0,0,0,0 }
+		},
+		{
+			{0,0,1,0},
+			{0,1,1,0},
+			{0,0,1,0},
+			{0,0,0,0}
+		}
+	},
+	// 일곱 번째 블럭
+	{
+		{
+			{ 0, 0, 0, 0 },
+			{ 0,1,1,0 },
+			{ 0,0,1,1 },
+			{ 0,0,0,0 }
+		},
+		{
+			{0,0,0,0},
+			{0,0,1,0},
+			{0,1,1,0},
+			{0,1,0,0}
+		},
+		{
+			{ 0, 0, 0, 0 },
+			{ 0,1,1,0 },
+			{ 0,0,1,1 },
+			{ 0, 0 , 0 , 0 }
+		},
+		{
+			{ 0 , 1 , 0 , 0 },
+			{ 1 , 1 , 0 , 0 },
+			{ 1 , 0 , 0 , 0 },
+			{ 0 , 0 , 0 , 0 }
+		}
+	}
 };
 
 
 // 배경 지정
-char background[12][12] = {
-	{1,1,1,1,1,1,1,1,1,1,1,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,0,0,0,0,0,0,0,0,0,0,1},
-	{1,1,1,1,0,0,0,1,1,1,1,1},
-	{1,1,1,1,1,0,1,1,1,1,1,1},
-	{1,1,1,1,1,0,1,1,1,1,1,1},
-	{1,1,1,1,1,1,1,1,1,1,1,1},
-};
+const int n = 20;
+char background[n][n];
 
+void make_frame()
+{
+	for (int i = 0; i < n; i++)
+	{
+		for (int j = 0; j < n; j++)
+		{
+			if (i == 0 || i == n - 1 || j == 0 || j == n - 1)
+			{
+				background[j][i] = 1;
+			}
+			else
+			{
+				background[j][i] = 0;
+			}
+		}
+	}
+}
 
 
 // 블럭이 내리기1: 원래의 블럭 지우는 함수
@@ -104,7 +281,7 @@ void delete_block(int xx, int yy)
 	{
 		for (int i = 0; i < 4; i++)
 		{
-			if (block[rotate_index][j][i] == 1)
+			if (block[block_index][rotate_index][j][i] == 1)
 			{
 				gotoxy(i + xx, j + yy);
 				printf("-");
@@ -126,10 +303,24 @@ void make_block(int xx, int yy)  // 여기의 x, y는 바로 윗줄에 있는 x,
 	{
 		for (int i = 0; i < 4; i++)
 		{
-			if (block[rotate_index][j][i] == 1)
-			{
+			if (block[block_index][rotate_index][j][i] == 1)
+			{	
+				setcolor(block_color[block_index], 0);
+				/*if (block_index == 0)
+				{
+					setcolor(4, 0);
+				}
+				else if (block_index == 1)
+				{
+					setcolor(2, 0);
+				}
+				else if (block_index == 2)
+				{
+					setcolor(6, 0);
+				}*/
 				gotoxy(i + xx, j + yy);
 				printf("*");
+				setcolor(lgrey, 0);
 			}
 			/*else
 			{
@@ -141,27 +332,166 @@ void make_block(int xx, int yy)  // 여기의 x, y는 바로 윗줄에 있는 x,
 	}
 }
 
+
+// 내려오는 블럭을 배경에 포함시키는 함수. overlap_check!=0일 때 이 함수를 적용하면 블럭이 바닥에 닿아 멈췄을 때 블럭모양 그대로 배경이 되게 됨.
+void insert_block()
+{
+	for (int j = 0; j < 4; j++)
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			if (block[block_index][rotate_index][j][i] == 1)
+			{
+				background[j + y][i + x] = block_index + 1;
+			}
+			/*if (block[block_index][rotate_index][j][i] == 1)
+			{
+				if (block_index == 0)
+				{
+					setcolor(4, 0);
+				}
+				else if (block_index == 1)
+				{
+					setcolor(2, 0);
+				}
+				background[j + y][i + x] = 1;
+				gotoxy(i, j);
+				printf("*");
+			}*/
+		}
+	}
+}
+
+
 // 배경 만들기
 void make_background()
 {
-	for (int j = 0; j < 12; j++)
+	for (int j = 0; j < n; j++)
 	{
-		for (int i = 0; i < 12; i++)
+		for (int i = 0; i < n; i++)
 		{
-			if (background[j][i] == 1)
-
+			if (background[j][i] == 1 && (j == 0 || j == n-1 || i == 0 || i == n-1))
 			{
+				setcolor(lgrey, 0);
 				gotoxy(i, j);
 				printf("*");
 			}
-			else
+			else if (background[j][i] == block_index + 1)
 			{
+				setcolor(block_color[block_index], 0);
+				gotoxy(i, j);
+				printf("*");
+			}
+			/*else if (background[j][i] == 2)
+			{
+				setcolor(2, 0);
+				gotoxy(i, j);
+				printf("*");
+			}
+			else if (background[j][i] == 3)
+			{
+				setcolor(6, 0);
+				gotoxy(i, j);
+				printf("*");
+			}*/
+			else if (background[j][i] == 0)
+			{
+				setcolor(lgrey, 0);
 				gotoxy(i, j);
 				printf("-");
 			}
 		}
 	}
 }
+
+
+// 배경 옆에 블럭이 내려오면서 바닥에 내려온 블럭이 배경에 삽입되는 과정을 보여주기 위해 배경을 복사해서 1,0 값으로 보여주는 함수. ( 굳이?? )
+void make_background_value()
+{
+	for (int j = 0; j < n; j++)
+	{
+		for (int i = 0; i < n; i++)
+		{
+			if (background[j][i] == 1 && (j == 0 || j == n-1 || i == 0 || i == n-1))
+			{
+				setcolor(lgrey, 0);
+				gotoxy(i + n+4, j);
+				printf("1");
+			}
+			else if (background[j][i] == block_index+1)
+			{
+				setcolor(block_color[block_index], 0);
+				gotoxy(i + n+4, j);
+				printf("%d", block_index + 1);
+			}
+
+			//else if (background[j][i] == 1)
+			//{
+			//	setcolor(4, 0);
+			//	gotoxy(i + 14, j);
+			//	printf("1");
+			//}
+			//else if (background[j][i] == 2)
+			//{
+			//	setcolor(1, 0);
+			//	gotoxy(i + 14, j);
+			//	printf("2");
+			//}
+			//else if (background[j][i] == 3)
+			//{
+			//	setcolor(2, 0);
+			//	gotoxy(i + 14, j);
+			//	printf("3");
+			//}
+
+			else if (background[j][i] == 0)
+			{
+				gotoxy(i + n+4, j);
+				setcolor(lgrey, 0);
+				printf("0");
+			}
+		}
+	}
+}
+
+
+void make_preview_block()
+{
+	/*if (block_index == 7)
+	{
+		block_index = 0;
+	}*/
+	for (int i = 0; i < 4; i++)
+	{
+		for (int j = 0; j < 4; j++)
+		{
+			if (block[block_index+1][0][j][i] == 1)
+			{
+				setcolor(block_color[block_index+1], 0);
+				gotoxy(i + 2 * (n + 4), j);
+				printf("*");
+				setcolor(lgrey, 0);
+			}
+		}
+	}
+}
+
+void delete_preview_block()
+{
+	for (int i = 0; i < 4; i++)
+	{
+		for (int j = 0; j < 4; j++)
+		{
+			//if (block[block_index + 1][rotate_index][j][i] == 1)
+			//{
+				gotoxy(i + 2 * (n + 4), j);
+				printf(" ");
+			//}
+		}
+	}
+}
+
+
 
 // 블럭이 내려오면서 배경과 겹치는지 확인하는 함수
 int overlap_check(int xx, int yy)
@@ -171,19 +501,19 @@ int overlap_check(int xx, int yy)
 	{
 		for (int i = 0; i < 4; i++)
 		{
-			if (block[rotate_index][j][i] == 1 && background[j + yy][i + xx] == 1)
+			if (block[block_index][rotate_index][j][i] != 0 && background[j + yy][i + xx] != 0)
 			{
 				/*setcolor(4, 0);
 				gotoxy(i + 1 + xx, j + 1 + yy);
 				printf("*");
-				setcolor(7, 0);*/
+				setcolor(lgrey, 0);*/
 
 				count_overlap++;
 			}
 		}
 	}
 
-	gotoxy(0, 13);
+	gotoxy(0, n+3);
 	printf("overlap count: %d\n", count_overlap);
 	return count_overlap;
 }
@@ -196,7 +526,7 @@ int overlap_check_rotate(int rotate_index_local, int xx, int yy)
 	{
 		for (int i = 0; i < 4; i++)
 		{
-			if (block[rotate_index_local][j][i] == 1 && background[j + yy][i + xx] == 1)
+			if (block[block_index][rotate_index_local][j][i] != 0 && background[j + yy][i + xx] != 0)
 			{
 				/*setcolor(4, 0);
 				gotoxy(i + 1 + xx, j + 1 + yy);
@@ -220,70 +550,25 @@ int overlap_check_rotate(int rotate_index_local, int xx, int yy)
 
 
 
-// 블럭이 내려오면서 배경과 겹쳐서 멈춘 후, 그 멈춘 블럭을 배경에 포함시키는 함수
-void insert_block()
-{
-	for (int j = 0; j < 4; j++)
-	{
-		for (int i = 0; i < 4; i++)
-		{
-			if (block[0][j][i] == 1)
-			{
-				background[j + y][i + x] = 1;
-			}
-		}
-	}
-}
 
 
-// 배경 옆에 블럭이 내려오면서 바닥에 내려온 블럭이 배경에 삽입되는 과정을 보여주기 위해 배경을 복사해서 1,0 값으로 보여주는 함수. ( 굳이?? )
-void make_background_value()
-{
-	for (int j = 0; j < 12; j++)
-	{
-		for (int i = 0; i < 12; i++)
-		{
-			if (j != 0 && j != 11 && i != 0 && i != 11)
-			{
-				setcolor(4, 0);
-			}
-			else
-			{
-				setcolor(7, 0);
-			}
-			if (background[j][i] == 1)
-			{
-				gotoxy(i + 14, j);
-				printf("1");
-				setcolor(7, 0);
-			}
-			else
-			{	
-				gotoxy(i+14, j);
-				setcolor(7, 0);
-				printf("0");
-			}
-		}
-	}
- }
 
-
-// 각 행에서 양끝을 제외한 1번부터 10번까지의 열에 해당하는 원소가 모두 1인지 확인하고, 모두 1이면 그 행의 번호를 반환하는 함수. ( line_check2() )
+// 각 행에서 양끝을 제외한 각 열에 해당하는 원소가 모두 1인지 확인하고, 모두 1이면 그 행의 번호를 반환하는 함수. ( line_check2() )
 int line_check()
 {
 	int count_block = 0;
 	int line_number;
-	for (int j = 10; j > 0; j--)
+	for (int j = n-2; j > 0; j--)
 	{
-		for (int i = 0; i < 10; i++)  // i=1; i<11로 해도 되는데, i=0;i<10이 포문이 10번 돌아감을 알 수 있어서 후자를 더 선호
+		for (int i = 0; i < n-2; i++)  // i=1; i<11로 해도 되는데, i=0;i<10이 포문이 10번 돌아감을 알 수 있어서 후자를 더 선호
 		{
-			if (background[j][i + 1] == 1)
+			if (background[j][i + 1] != 0)
 			{
 				count_block++;
 			}
 		}
 
-		if (count_block == 10)
+		if (count_block == n-2)
 		{
 			line_number = j;
 			break;
@@ -301,16 +586,16 @@ int line_check2()
 {
 	int count_block = 0;
 	int line_number = 0;
-	for (int j = 10; j > 0; j--)
+	for (int j = n-2; j > 0; j--)
 	{
-		for (int i = 0; i < 10; i++)  // i=1; i<11로 해도 되는데, i=0;i<10이 포문이 10번 돌아감을 알 수 있어서 후자를 더 선호
+		for (int i = 0; i < n-2; i++)  // i=1; i<n-1로 해도 되는데, i=0;i<10이 포문이 10번 돌아감을 알 수 있어서 후자를 더 선호
 		{
-			if (background[j][i + 1] == 1)
+			if (background[j][i + 1] != 0)
 			{
 				count_block++;
 			}
 		}
-		if (count_block == 10)
+		if (count_block == n-2)
 		{
 			line_number = j;
 			break;
@@ -337,8 +622,10 @@ int line_check2()
 
 void main()
 {
+	make_frame();
 	make_background();
 	make_background_value();
+	make_block(x, y);
 
 	while (1)
 	{
@@ -346,7 +633,7 @@ void main()
 		{
 			count = 0;
 
-			int count_overlap = overlap_check(x, y);
+			int count_overlap = overlap_check(x, y + 1);
 			if (count_overlap == 0)
 			{
 				delete_block(x, y);
@@ -354,43 +641,53 @@ void main()
 				make_block(x, y);
 			}
 
-			else
-			{	
-				srand(time(NULL));
-				rotate_index = rand() % 3;
+			else if (count_overlap != 0)
+			{
+				//srand(time(NULL));
+				//rotate_index = rand() % 3;
 				insert_block();
+				make_background();
 				make_background_value();
-				
 
 
+				// 채워진 줄은 지우는 과정
 				while (1)
 				{
 					int count_block = line_check();
 					int line_number = line_check2();
-					if (count_block == 10)
+					if (count_block == n-2)
 					{
 						for (int j = line_number; j > 1; j--)
 						{
-							for (int i = 0; i < 10; i++)
+							for (int i = 0; i < n-2; i++)
 							{
 								background[j][i + 1] = background[j - 1][i + 1];
 							}
 						}
 					}
 
-					if (count_block != 10)
+					if (count_block != n-2)
 					{
 						break;
 					}
-					make_background();
-					make_background_value();
-
-					
 				}
-				
+
+				make_background();
+				make_background_value();
+
+
+				// 경계에 닿으면 블럭 멈추고 채워진 줄은 지운 다음(=위의 과정) 새로운 블럭을 떨어트리기 위해 값들을 초기화하는 과정
 				x = 3;
-				y = 0; // 블럭이 배경의 마지막 줄에 닿아 고정된 후, 새로운 블럭이 다시 내려오기 위해 x, y를 초기화
+				y = 1;
+				rotate_index = 0;
+				block_index++;
+				if (block_index == 7)
+				{
+					block_index = 0;
+				}
 			}
+			delete_preview_block();
+			make_preview_block();
 		}
 
 		// kbhit 함수 시작 ----------------------------------------------
@@ -423,13 +720,13 @@ void main()
 			}
 			else if (key == 's')
 			{
-				int count_overlap = overlap_check(x, y+1);
+				int count_overlap = overlap_check(x, y + 1);
 				if (count_overlap == 0)
 				{
 					delete_block(x, y);
 					y++;
 					make_block(x, y);
-				}		
+				}
 
 				/*else
 				{
@@ -440,7 +737,7 @@ void main()
 						{
 							if (block[rotate_index][j][i] == 1 && background[j + y][i + x] == 1)
 							{
-								
+
 								gotoxy(i + x, j + y);
 								printf("*");
 							}
@@ -456,22 +753,17 @@ void main()
 						{
 							if (block[rotate_index][j][i] == 1 && background[j + y][i + x] == 1)
 							{
-								
+
 								gotoxy(i + x, j + y);
 								printf("*");
 							}
 						}
 					}
 				}*/
-
-				
-				
-				
-
 			}
 			else if (key == 'a')
 			{
-				int count_overlap = overlap_check(x-1, y + 1);
+				int count_overlap = overlap_check(x - 1, y + 1);
 				if (count_overlap == 0)
 				{
 					delete_block(x, y);
@@ -481,7 +773,7 @@ void main()
 			}
 			else if (key == 'd')
 			{
-				int count_overlap = overlap_check(x+1, y + 1);
+				int count_overlap = overlap_check(x + 1, y + 1);
 				if (count_overlap == 0)
 				{
 					delete_block(x, y);
@@ -493,17 +785,11 @@ void main()
 		count++;
 		Sleep(10);
 
-		/*if (x == 7 or y == 7)
-		{
-			break;
-		}*/
-
-	
 
 		bool game_over = false;
-		for (int i = 0; i < 10; i++)
+		for (int i = 0; i < n-2; i++)
 		{
-			if (background[1][i + 1] == 1)
+			if (background[1][i + 1] != 0)
 			{
 				game_over = true;
 				break;
@@ -517,7 +803,6 @@ void main()
 		}
 
 	}
-
 }
 
 
