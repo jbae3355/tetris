@@ -833,7 +833,7 @@ int main()
 			}
 			else if (key == 'a')
 			{
-				int count_overlap = overlap_check(x - 1, y + 1);
+				int count_overlap = overlap_check(x - 1, y);
 				if (count_overlap == 0)
 				{
 					delete_block(x, y);
@@ -843,7 +843,7 @@ int main()
 			}
 			else if (key == 'd')
 			{
-				int count_overlap = overlap_check(x + 1, y + 1);
+				int count_overlap = overlap_check(x + 1, y);
 				if (count_overlap == 0)
 				{
 					delete_block(x, y);
