@@ -1,17 +1,13 @@
 #include<stdio.h>
-#include<Windows.h>  // gotoxy
-#include<conio.h>  // kbhit, getch
 #include<time.h>
 #include<stdlib.h>
 
-void func()
-{
-	char c = 5;
-	char a = 4;
+#ifdef _WIN32
+// ---------- Windows ----------
+#include<Windows.h>  // gotoxy
+#include<conio.h>  // kbhit, getch
 
-	printf("%d\n", a);
-}
-
+void init_console() {}
 
 void gotoxy(int x, int y)
 {
@@ -21,11 +17,84 @@ void gotoxy(int x, int y)
 	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), Pos);
 }
 
-
 void setcolor(int text_color, int bg_color)
 {
 	SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), text_color + (bg_color << 4));
 }
+
+#else
+// ---------- macOS / Linux ----------
+#include<unistd.h>      // read, usleep
+#include<termios.h>     // 터미널 입력 모드 변경
+#include<sys/select.h>  // select: 키 입력이 있는지 확인
+#include<signal.h>      // Ctrl+C 처리
+
+static struct termios original_term;
+
+// 게임이 끝나면 터미널을 원래 상태로 되돌린다
+static void restore_console()
+{
+	tcsetattr(STDIN_FILENO, TCSANOW, &original_term);
+	const char reset[] = "\033[0m\033[?25h\n";  // 색 초기화, 커서 다시 보이기
+	write(STDOUT_FILENO, reset, sizeof(reset) - 1);
+}
+
+static void on_ctrl_c(int sig)
+{
+	restore_console();
+	_exit(128 + sig);
+}
+
+// 엔터 없이 키 한 개씩 읽고, 누른 키가 화면에 찍히지 않게 한다
+void init_console()
+{
+	tcgetattr(STDIN_FILENO, &original_term);
+	struct termios raw = original_term;
+	raw.c_lflag &= ~(ICANON | ECHO);
+	tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+	atexit(restore_console);
+	signal(SIGINT, on_ctrl_c);
+	printf("\033[2J\033[?25l");  // 화면 지우기, 커서 숨기기
+}
+
+// ANSI 이스케이프 코드로 커서 이동 (터미널 좌표는 1부터 시작)
+void gotoxy(int x, int y)
+{
+	printf("\033[%d;%dH", y + 1, x + 1);
+}
+
+// Windows 색 번호(0~15)를 ANSI 색 코드로 바꿔서 출력
+void setcolor(int text_color, int bg_color)
+{
+	static const int ansi[8] = { 0, 4, 2, 6, 1, 5, 3, 7 };  // Windows는 BGR, ANSI는 RGB 순서
+	int fg = (text_color & 8 ? 90 : 30) + ansi[text_color & 7];
+	int bg = (bg_color & 8 ? 100 : 40) + ansi[bg_color & 7];
+	printf("\033[%d;%dm", fg, bg);
+}
+
+// 눌린 키가 있으면 1, 없으면 0 (기다리지 않음)
+int _kbhit()
+{
+	struct timeval tv = { 0, 0 };
+	fd_set fds;
+	FD_ZERO(&fds);
+	FD_SET(STDIN_FILENO, &fds);
+	return select(STDIN_FILENO + 1, &fds, NULL, NULL, &tv) > 0;
+}
+
+int _getch()
+{
+	unsigned char c;
+	return read(STDIN_FILENO, &c, 1) == 1 ? c : EOF;
+}
+
+// Windows의 Sleep은 밀리초 단위. 잠들기 전에 화면 출력을 내보낸다
+void Sleep(unsigned int ms)
+{
+	fflush(stdout);
+	usleep(ms * 1000);
+}
+#endif
 
 
 
@@ -620,8 +689,9 @@ int line_check2()
 
 
 
-void main()
+int main()
 {
+	init_console();
 	make_frame();
 	make_background();
 	make_background_value();
